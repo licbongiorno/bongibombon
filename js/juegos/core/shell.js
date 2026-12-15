@@ -1,11 +1,11 @@
 // Plataforma Bongi Arcade: perfil, sonido, desafío diario, logros, récords
 // y el "escenario" (dialog) donde se monta cada juego bajo demanda.
-import { store, today, levelInfo, recordResult, markPlayed, validateNick, touchStreak } from './storage.js?v=156991e757';
-import { sfx, music, setSound, setVolume, setMusic, unlock } from './audio.js?v=156991e757';
-import { confetti, floatText, shake } from './fx.js?v=156991e757';
-import { GAMES, byId, dailyFor, ACHIEVEMENTS, AVATARS } from './registry.js?v=156991e757';
-import { candySVG } from '../../candies.js?v=156991e757';
-import { track } from '../../analytics.js?v=156991e757';
+import { store, today, levelInfo, recordResult, markPlayed, validateNick, touchStreak } from './storage.js?v=ba267a7c68';
+import { sfx, music, setSound, setVolume, setMusic, unlock } from './audio.js?v=ba267a7c68';
+import { confetti, floatText, shake } from './fx.js?v=ba267a7c68';
+import { GAMES, byId, dailyFor, ACHIEVEMENTS, AVATARS } from './registry.js?v=ba267a7c68';
+import { candySVG } from '../../candies.js?v=ba267a7c68';
+import { track } from '../../analytics.js?v=ba267a7c68';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];

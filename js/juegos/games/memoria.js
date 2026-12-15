@@ -1,5 +1,5 @@
 // Memoria Dulce: encontrar pares. Tres niveles que se desbloquean en orden.
-import { candySVG, SWEET_IDS, CANDIES } from '../../candies.js?v=156991e757';
+import { candySVG, SWEET_IDS, CANDIES } from '../../candies.js?v=ba267a7c68';
 
 const LEVELS = [
   { n: 1, pairs: 6, cols: 4, label: 'Nivel 1 · 12 cartas' },
