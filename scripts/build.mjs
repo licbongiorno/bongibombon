@@ -66,6 +66,34 @@ const catalogItemList = {
 const { GAMES } = await import('../js/juegos/core/registry.js');
 const { POSTERS } = await import('./posters.mjs');
 const { candySVG } = await import('../js/candies.js');
+// ---------- Intro de entrada de la home (golosinas con volumen, ver js/candies-real.js) ----------
+const { REAL, realSVG } = await import('../js/candies-real.js');
+{
+  // Lluvia: posiciones fijas (sin azar) para que el build sea estable. z: 0 fondo desenfocado, 1 medio, 2 primer plano.
+  const RAIN = [
+    ['gomita', 6, 0, .0, 1], ['confiteAmarillo', 16, 0, .35, 0], ['chupetin', 27, 1, .15, 1], ['bombon', 39, 0, .55, 0],
+    ['carameloAzul', 52, 1, .05, 2], ['confiteVerde', 61, 0, .7, 0], ['alfajor', 72, 1, .3, 1], ['gomitaRoja', 83, 0, .1, 0],
+    ['chicle', 93, 1, .45, 1], ['chocolate', 11, 1, .9, 0], ['confiteRosa', 33, 0, 1.05, 2], ['gomitaAmarilla', 46, 0, 1.2, 0],
+    ['confiteAzul', 66, 1, .95, 0], ['caramelo', 79, 0, .75, 2], ['confiteNaranja', 88, 0, 1.3, 1], ['bombon', 22, 1, 1.4, 0],
+    ['gomita', 57, 1, 1.55, 1], ['chupetin', 97, 0, 1.1, 0]
+  ];
+  const rain = RAIN.map(([id, x, flip, delay, z], i) => `<span class="intro-rain__c intro-rain__c--z${z}" style="--x:${x}%;--dl:${(i % 2 ? delay - 1.6 : delay).toFixed(2)}s;--dur:${(2.1 + (i % 5) * .25).toFixed(2)}s;--r:${flip ? -1 : 1}">${realSVG(id)}</span>`).join('');
+  const BURST = ['confiteAmarillo', 'confiteVerde', 'confiteRosa', 'confiteAzul', 'confiteNaranja', 'gomitaRoja', 'confiteAmarillo', 'gomitaAmarilla', 'confiteVerde', 'chicle', 'confiteNaranja', 'gomita', 'confiteRosa', 'confiteAzul'];
+  const burst = BURST.map((id, i) => `<span style="--a:${Math.round(i * 360 / BURST.length + (i % 2) * 11)}deg;--d:${30 + (i * 7) % 18}vmin;--s:${(.8 + (i % 3) * .25).toFixed(2)}">${realSVG(id)}</span>`).join('');
+  const letters = w => [...w].map((ch, i) => `<span style="--i:${i}">${ch}</span>`).join('');
+  partials.intro = `<script>try{if(!sessionStorage.getItem("bb-intro")&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("intro")}catch(e){}</script>
+<div class="intro-splash" id="intro" aria-hidden="true">
+  <div class="intro-rain">${rain}</div>
+  <div class="intro-splash__stage">
+    <div class="intro-candy">${REAL.caramelo}</div>
+    <div class="intro-burst">${burst}</div>
+    <div class="intro-brand"><p class="intro-word"><span class="intro-word__w intro-word__w--1">${letters('Bongi')}</span><span class="intro-word__w intro-word__w--2">${letters('Bombón')}</span></p>
+    <p class="intro-splash__sub">El mundo de las golosinas</p></div>
+  </div>
+  <p class="intro-splash__skip">Tocá para saltar</p>
+</div>
+<script>(function(){var d=document.documentElement,el=document.getElementById("intro");if(!d.classList.contains("intro")){el.remove();return}var done=0;function end(){if(done)return;done=1;try{sessionStorage.setItem("bb-intro","1")}catch(e){}el.classList.add("is-out");d.classList.remove("intro");setTimeout(function(){el.remove()},800)}setTimeout(end,3500);el.addEventListener("pointerdown",end);addEventListener("keydown",end,{once:true})})();</script>`;
+}
 const DIFF_CLASS = { 'Fácil': 'easy', 'Media': 'mid', 'Difícil': 'hard' };
 partials['arcade-cards'] = `<ul class="arcade-cards" data-arcade-grid>\n${GAMES.map(g => `  <li class="acard" id="${g.id}" data-id="${g.id}" data-tags="${g.tags}" style="--c:${g.color}">
     <div class="acard__screen">${POSTERS[g.id]()}${g.isNew ? '<span class="acard__new">Nuevo</span>' : ''}<span class="acard__fav">Tus más jugados</span></div>

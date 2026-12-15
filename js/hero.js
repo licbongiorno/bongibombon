@@ -2,10 +2,11 @@
 // empuja, y que estalla en más confites con un toque.
 // Rendimiento: canvas único, DPR ≤ 2, cantidad según superficie,
 // pausa fuera de pantalla o con la pestaña oculta. Con movimiento reducido se dibuja un cuadro fijo.
-import { candyImage, preload } from './candies.js?v=cfab42284a';
+import { realImage, preloadReal } from './candies-real.js?v=ba267a7c68';
 
-const COLORS = ['#ffd166', '#06d6a0', '#ff6b35', '#ffffff', '#3b1f2b', '#ff8fb1', '#7ae0ff'];
-const SPRITES = ['caramelo', 'chupetin', 'gomita', 'chocolate', 'alfajor', 'bombon', 'paleta', 'chicle'];
+// Golosinas con volumen (js/candies-real.js): las grandes son sprites y los confites, lentejas brillantes.
+const COLORS = ['confiteAmarillo', 'confiteVerde', 'confiteNaranja', 'confiteAzul', 'confiteRosa'];
+const SPRITES = ['caramelo', 'carameloAzul', 'chupetin', 'gomita', 'gomitaRoja', 'gomitaAmarilla', 'chocolate', 'alfajor', 'bombon', 'chicle'];
 
 export async function startHero(canvas, { reduceMotion }) {
   const ctx = canvas.getContext('2d');
@@ -13,7 +14,7 @@ export async function startHero(canvas, { reduceMotion }) {
   const pointer = { x: -999, y: -999, active: false };
   // Zona del texto: ahí las golosinas se vuelven translúcidas para no restar contraste.
   let zone = { l: 0, t: 0, r: 0, b: 0 };
-  await preload(SPRITES);
+  await preloadReal([...SPRITES, ...COLORS]);
 
   const rand = (a, b) => a + Math.random() * (b - a);
   function make(x, y, burst = false) {
@@ -53,20 +54,14 @@ export async function startHero(canvas, { reduceMotion }) {
     ctx.globalAlpha = inZone ? (p.sprite ? .22 : .45) : 1;
     ctx.translate(p.x, p.y); ctx.rotate(p.rot);
     if (p.sprite) {
-      const { img } = candyImage(p.sprite);
+      const { img } = realImage(p.sprite);
       ctx.drawImage(img, -p.r, -p.r, p.r * 2, p.r * 2);
     } else {
-      // Confite: lenteja con brillo
-      ctx.fillStyle = 'rgba(59,31,43,.18)';
-      ctx.beginPath(); ctx.ellipse(1.5, 2.5, p.r, p.r * .78, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = p.color;
-      ctx.beginPath(); ctx.ellipse(0, 0, p.r, p.r * .78, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = 'rgba(255,255,255,.55)';
-      ctx.beginPath(); ctx.ellipse(-p.r * .35, -p.r * .3, p.r * .32, p.r * .16, -.5, 0, Math.PI * 2); ctx.fill();
+      const { img } = realImage(p.color);
+      ctx.drawImage(img, -p.r * 1.45, -p.r * 1.45, p.r * 2.9, p.r * 2.9);
     }
     ctx.restore();
   }
-
   function draw() {
     ctx.clearRect(0, 0, W, H);
     for (const p of items) drawItem(p);

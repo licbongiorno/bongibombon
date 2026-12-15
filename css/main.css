@@ -378,3 +378,79 @@ address { font-style: normal; }
 /* ---------- Aviso de consentimiento (solo si hay analítica configurada) ---------- */
 .consent { position: fixed; z-index: 90; left: 12px; right: 12px; bottom: 88px; max-width: 460px; margin-inline: auto; background: #fff; border-radius: var(--radius-m); padding: 18px; box-shadow: 0 16px 40px rgb(0 0 0 / .25); }
 @media (min-width: 900px) { .consent { bottom: 20px; left: auto; right: 20px; } }
+
+/* ---------- Intro de entrada (home, una vez por sesión) ----------
+   Golosinas con volumen (js/candies-real.js). Las palabras siempre entran completas:
+   nada de recortes ni barridos sobre el texto. */
+.intro-splash { display: none; }
+html.intro { overflow: hidden; }
+.intro .intro-splash, .intro-splash.is-out {
+  display: grid; place-items: center; position: fixed; inset: 0; z-index: 300; overflow: hidden; cursor: pointer; color: #fff;
+  background: radial-gradient(120% 90% at 50% 42%, #ff86a3 0%, var(--frutilla) 42%, #b3123f 100%);
+}
+.intro-splash::after { /* viñeta suave para dar profundidad */
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(80% 70% at 50% 45%, transparent 55%, rgb(59 31 43 / .28) 100%);
+}
+.intro-splash.is-out { animation: introOut .7s var(--ease-out) forwards; pointer-events: none; }
+@keyframes introOut { to { opacity: 0; transform: scale(1.08); filter: blur(8px); visibility: hidden; } }
+.intro .hero__inner > *, .intro .hero__jar { animation-play-state: paused; }
+
+/* Lluvia de golosinas en tres planos (fondo desenfocado, medio y primer plano) */
+.intro-rain { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.intro-rain__c {
+  position: absolute; top: 0; left: var(--x); width: 64px; margin-left: -32px;
+  animation: rainFall var(--dur) linear var(--dl) infinite both; will-change: transform;
+}
+.intro-rain__c svg { width: 100%; height: auto; overflow: visible; }
+.intro-rain__c--z0 { width: 52px; opacity: .6; filter: blur(1.5px); }
+.intro-rain__c--z1 { width: 84px; filter: drop-shadow(0 8px 10px rgb(59 31 43 / .25)); }
+.intro-rain__c--z2 { width: 140px; filter: blur(3px) drop-shadow(0 12px 14px rgb(59 31 43 / .3)); animation-duration: calc(var(--dur) * .7); }
+@media (max-width: 600px) { .intro-rain__c--z1 { width: 64px; } .intro-rain__c--z2 { width: 96px; } }
+@keyframes rainFall {
+  from { transform: translateY(-140px) rotate(calc(var(--r) * -40deg)); }
+  to { transform: translateY(calc(100vh + 140px)) rotate(calc(var(--r) * 320deg)); }
+}
+
+.intro-splash__stage { position: relative; z-index: 1; display: grid; place-items: center; text-align: center; width: 100%; }
+.intro-candy { grid-area: 1 / 1; width: min(62vmin, 400px); filter: drop-shadow(0 22px 26px rgb(59 31 43 / .35)); animation: candyDrop .75s cubic-bezier(.3, 1.4, .5, 1) .1s both, candyWiggle .4s ease-in-out .85s 1; }
+.intro-candy svg { width: 100%; height: auto; overflow: visible; }
+.intro-candy .w-l, .intro-candy .w-r, .intro-candy .c-body { transform-box: fill-box; }
+.intro-candy .w-l { transform-origin: 100% 50%; animation: twistL .7s ease-in 1.2s both; }
+.intro-candy .w-r { transform-origin: 0% 50%; animation: twistR .7s ease-in 1.2s both; }
+.intro-candy .c-body { transform-origin: 50% 50%; animation: candyPop .5s var(--ease-pop) 1.55s both; }
+.intro-candy svg > ellipse { animation: fadeOut .3s ease 1.6s both; } /* sombra de apoyo */
+@keyframes candyDrop { 0% { transform: translateY(-75vh) rotate(-30deg); } 70% { transform: translateY(0) scale(1.08, .9); } 85% { transform: scale(.96, 1.04); } 100% { transform: none; } }
+@keyframes candyWiggle { 25% { rotate: -8deg; } 75% { rotate: 8deg; } }
+@keyframes twistL { 0% { transform: none; } 30% { transform: scaleY(.55) rotate(-10deg); } 100% { transform: translate(-80vw, -25vh) rotate(-420deg); opacity: 0; } }
+@keyframes twistR { 0% { transform: none; } 30% { transform: scaleY(.55) rotate(10deg); } 100% { transform: translate(80vw, 25vh) rotate(420deg); opacity: 0; } }
+@keyframes candyPop { 45% { transform: scale(1.3) rotate(18deg); opacity: 1; } 100% { transform: scale(0) rotate(80deg); opacity: 0; } }
+@keyframes fadeOut { to { opacity: 0; } }
+
+.intro-burst { grid-area: 1 / 1; position: relative; width: 0; height: 0; }
+.intro-burst span { position: absolute; left: -36px; top: -36px; width: 72px; opacity: 0; animation: burst 1.3s var(--ease-out) 1.68s both; }
+.intro-burst svg { width: 100%; height: auto; scale: var(--s); }
+@keyframes burst {
+  0% { opacity: 1; transform: rotate(var(--a)) translateX(0) rotate(0) scale(.2); }
+  65% { opacity: 1; }
+  100% { opacity: 0; transform: rotate(var(--a)) translateX(var(--d)) rotate(400deg) scale(1); }
+}
+
+/* Marca: cada palabra entra entera (escala + desenfoque), después las letras hacen una ola sin salir de su caja */
+.intro-brand { grid-area: 1 / 1; position: relative; display: grid; justify-items: center; }
+.intro-brand::before { /* halo detrás de la marca: la lluvia nunca tapa letras */
+  content: ""; position: absolute; inset: -18% -14%; z-index: -1; border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(214 36 84 / .95) 35%, rgb(214 36 84 / 0) 100%);
+  animation: introFadeIn .5s ease 1.8s both;
+}
+@keyframes introFadeIn { from { opacity: 0; } }
+.intro-word { margin: 0; font: 700 clamp(3rem, min(17vw, 15vh), 8.5rem)/.9 var(--font-display); letter-spacing: -.03em; white-space: nowrap; text-shadow: 0 .06em 0 rgb(59 31 43 / .3), 0 .2em .5em rgb(59 31 43 / .25); }
+.intro-word__w { display: block; animation: wordIn .65s var(--ease-pop) both; }
+.intro-word__w--1 { animation-delay: 1.9s; }
+.intro-word__w--2 { color: var(--banana); animation-delay: 2.05s; }
+.intro-word__w span { display: inline-block; animation: wave .5s ease-in-out calc(2.7s + var(--i) * 45ms) both; }
+.intro-word__w--2 span { animation-delay: calc(2.85s + var(--i) * 45ms); }
+@keyframes wordIn { from { opacity: 0; transform: translateY(.35em) scale(.6); filter: blur(10px); } }
+@keyframes wave { 50% { transform: translateY(-.12em); } }
+.intro-splash__sub { margin: .7em 0 0; padding-inline: 16px; font: 600 var(--step-1)/1.2 var(--font-display); text-wrap: balance; text-shadow: 0 2px 6px rgb(59 31 43 / .35); animation: rise .6s var(--ease-pop) 2.4s both; }
+.intro-splash__skip { position: absolute; z-index: 3; bottom: max(24px, env(safe-area-inset-bottom)); margin: 0; font-size: var(--step--1); font-weight: 700; opacity: .8; animation: rise .5s ease .6s both; }
